@@ -265,7 +265,8 @@
     const STORAGE_KEYS = {
       users: 'gpw_users',
       session: 'gpw_session',
-      bookings: 'gpw_bookings'
+      bookings: 'gpw_bookings',
+      managerMode: 'gpw_manager_mode'
     };
 
     let state = {
@@ -276,7 +277,8 @@
       catalogMaxPrice: 'all',
       authTab: 'login',
       pendingRedirect: null,
-      lastBookingId: null
+      lastBookingId: null,
+      managerMode: localStorage.getItem(STORAGE_KEYS.managerMode) === 'true'
     };
 
     function getUsers() {
@@ -338,6 +340,7 @@
     }
 
     function buildBookingWhatsAppMessage(booking) {
+      const currentStatus = booking.status || 'Menunggu Konfirmasi';
       return [
         `Halo ${booking.provider}, saya ingin konfirmasi pemesanan melalui website Girls Problem Warehouse (GPW):`,
         ``,
@@ -351,7 +354,7 @@
         `Waktu: ${booking.time}`,
         `Alamat: ${booking.address}`,
         `Catatan: ${booking.notes && booking.notes.trim() ? booking.notes.trim() : '-'}`,
-        `Status: ${booking.status}`
+        `Status: ${currentStatus}`
       ].join('\n');
     }
 
@@ -380,6 +383,134 @@
       if (!opened) {
         window.location.href = waUrl;
       }
+    }
+
+    // ==================== BOOKING STATUS MANAGEMENT ====================
+    function getBookingStatusBadge(status) {
+      const current = status || 'Menunggu Konfirmasi';
+      if (current === 'Dikonfirmasi') {
+        return `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">${current}</span>`;
+      }
+      if (current === 'Ditolak') {
+        return `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200">${current}</span>`;
+      }
+      if (current === 'Dibatalkan') {
+        return `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700 border border-slate-300">${current}</span>`;
+      }
+      return `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">Menunggu Konfirmasi</span>`;
+    }
+
+    function getBookingStatusNote(status) {
+      const current = status || 'Menunggu Konfirmasi';
+      if (current === 'Dikonfirmasi') {
+        return 'Penyedia telah menerima booking berdasarkan jawaban melalui WhatsApp.';
+      }
+      if (current === 'Ditolak') {
+        return 'Penyedia tidak dapat menerima booking ini. Riwayat booking tetap tersimpan.';
+      }
+      if (current === 'Dibatalkan') {
+        return 'Booking telah dibatalkan oleh pelanggan dan tidak dapat dikonfirmasi kembali.';
+      }
+      return 'Booking menunggu jawaban penyedia melalui WhatsApp.';
+    }
+
+    function toggleManagerMode() {
+      if (!state.managerMode) {
+        const agreed = window.confirm(
+          'Aktifkan Mode Pengelola GPW (Demo UAS)?\n\n' +
+          'Catatan: Mode ini hanya mencatat status secara manual di localStorage browser berdasarkan jawaban penyedia di WhatsApp. Ini bukan sistem admin atau autentikasi keamanan backend.'
+        );
+        if (!agreed) return;
+        state.managerMode = true;
+      } else {
+        state.managerMode = false;
+      }
+      localStorage.setItem(STORAGE_KEYS.managerMode, String(state.managerMode));
+      showToast(
+        state.managerMode
+          ? 'Mode Pengelola (Demo) diaktifkan.'
+          : 'Mode Pengelola (Demo) dinonaktifkan.'
+      );
+      render();
+    }
+
+    function handleManagerStatusUpdate(bookingId, targetStatus) {
+      if (!state.managerMode) {
+        showToast('Aktifkan Mode Pengelola terlebih dahulu.', 'error');
+        return;
+      }
+
+      const bookings = getBookings();
+      const index = bookings.findIndex(b => b.id === bookingId);
+      if (index === -1) {
+        showToast('Booking tidak ditemukan.', 'error');
+        return;
+      }
+
+      const currentStatus = bookings[index].status || 'Menunggu Konfirmasi';
+      if (currentStatus === 'Dibatalkan') {
+        showToast('Booking yang sudah dibatalkan pelanggan tidak dapat dikonfirmasi kembali.', 'error');
+        return;
+      }
+      if (currentStatus !== 'Menunggu Konfirmasi') {
+        showToast('Status booking ini sudah diproses sebelumnya.', 'error');
+        return;
+      }
+
+      const confirmMessage = targetStatus === 'Dikonfirmasi'
+        ? `Konfirmasi booking ${bookingId}?\n\nPastikan penyedia jasa "${bookings[index].provider}" sudah menyatakan MENERIMA booking ini melalui WhatsApp.`
+        : `Tolak booking ${bookingId}?\n\nPastikan penyedia jasa "${bookings[index].provider}" sudah menyatakan MENOLAK booking ini melalui WhatsApp.`;
+
+      if (!window.confirm(confirmMessage)) return;
+
+      bookings[index] = {
+        ...bookings[index],
+        status: targetStatus,
+        statusUpdatedAt: new Date().toISOString(),
+        statusUpdatedBy: 'Pengelola GPW (Demo)'
+      };
+      saveBookings(bookings);
+      showToast(
+        targetStatus === 'Dikonfirmasi'
+          ? `Booking ${bookingId} berhasil diperbarui menjadi Dikonfirmasi.`
+          : `Booking ${bookingId} berhasil diperbarui menjadi Ditolak.`
+      );
+      render();
+    }
+
+    function handleCustomerCancelBooking(bookingId) {
+      const user = getSession();
+      if (!user) {
+        showToast('Silakan login terlebih dahulu.', 'error');
+        return;
+      }
+
+      const bookings = getBookings();
+      const index = bookings.findIndex(b => b.id === bookingId && b.userEmail === user.email);
+      if (index === -1) {
+        showToast('Booking tidak ditemukan pada akun Anda.', 'error');
+        return;
+      }
+
+      const currentStatus = bookings[index].status || 'Menunggu Konfirmasi';
+      if (currentStatus !== 'Menunggu Konfirmasi' && currentStatus !== 'Dikonfirmasi') {
+        showToast('Booking yang sudah Ditolak atau Dibatalkan tidak dapat dibatalkan lagi.', 'error');
+        return;
+      }
+
+      if (!window.confirm(`Apakah Anda yakin ingin membatalkan booking ${bookingId}?\nRiwayat booking tetap tersimpan dengan status Dibatalkan.`)) {
+        return;
+      }
+
+      bookings[index] = {
+        ...bookings[index],
+        status: 'Dibatalkan',
+        statusUpdatedAt: new Date().toISOString(),
+        statusUpdatedBy: 'Pelanggan'
+      };
+      saveBookings(bookings);
+      showToast(`Booking ${bookingId} berhasil dibatalkan.`);
+      render();
     }
 
     function toggleMobileMenu() {
@@ -810,6 +941,101 @@
       `;
     }
 
+    function renderCustomerActions(booking) {
+      const currentStatus = booking.status || 'Menunggu Konfirmasi';
+      const allowCancel = currentStatus === 'Menunggu Konfirmasi' || currentStatus === 'Dikonfirmasi';
+      const allowWhatsApp = currentStatus === 'Menunggu Konfirmasi' || currentStatus === 'Dikonfirmasi';
+
+      if (!allowCancel && !allowWhatsApp) return '';
+
+      return `
+        <div class="mt-4 pt-3 border-t border-lavenderMid/70 flex flex-wrap items-center justify-end gap-2">
+          ${allowCancel ? `
+            <button onclick="handleCustomerCancelBooking('${booking.id}')" class="px-3.5 py-2 rounded-xl bg-slate-600 hover:bg-slate-700 text-white font-bold text-xs transition">
+              Batalkan Booking
+            </button>
+          ` : ''}
+          ${allowWhatsApp ? `
+            <button onclick="resendBookingToWhatsApp('${booking.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
+              ${currentStatus === 'Dikonfirmasi' ? 'Hubungi WhatsApp' : 'Kirim Ulang ke WhatsApp'}
+            </button>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderManagerStatusSection() {
+      if (!state.managerMode) return '';
+      const allBookings = getBookings().slice().reverse();
+
+      return `
+        <section class="mt-8 bg-white rounded-3xl border-2 border-royalPurple/40 p-6 shadow-sm fade-in">
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+            <div>
+              <span class="inline-block px-2.5 py-1 rounded-full bg-softLavender text-deepPurple text-[11px] font-bold mb-2">
+                Mode Pengelola GPW (Demonstrasi UAS)
+              </span>
+              <h2 class="font-bold text-deepPurple text-lg">Pengelolaan Status Booking</h2>
+              <p class="text-xs text-slate-600 mt-1">
+                Catat keputusan penyedia jasa secara manual di browser setelah menerima jawaban dari WhatsApp.
+                <strong class="text-rose-700">Catatan:</strong> Fitur ini hanya simulasi pencatatan lokal di browser (localStorage), bukan sistem admin atau autentikasi keamanan backend.
+              </p>
+            </div>
+            <button onclick="toggleManagerMode()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+              Keluar Mode Pengelola
+            </button>
+          </div>
+
+          ${allBookings.length === 0 ? `
+            <div class="text-center py-8 text-slate-500 text-sm border border-dashed border-lavenderMid rounded-2xl">
+              Belum ada booking yang tercatat pada browser ini.
+            </div>
+          ` : `
+            <div class="space-y-4">
+              ${allBookings.map(b => {
+                const currentStatus = b.status || 'Menunggu Konfirmasi';
+                const canProcess = currentStatus === 'Menunggu Konfirmasi';
+                return `
+                  <div class="border border-lavenderMid rounded-2xl p-4 bg-offWhite">
+                    <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+                      <div>
+                        <div class="font-bold text-deepPurple text-sm">${b.serviceName}</div>
+                        <div class="text-xs text-slate-500">${b.provider} • ID: ${b.id} • Akun: ${b.userEmail}</div>
+                      </div>
+                      ${getBookingStatusBadge(currentStatus)}
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs text-slate-600 mt-2">
+                      <div><strong>👤 Pelanggan:</strong> ${b.customerName} (${b.phone})</div>
+                      <div><strong>💰 Harga:</strong> ${formatRupiah(b.price)}</div>
+                      <div class="sm:col-span-2"><strong>📅 Jadwal:</strong> ${b.date} pukul ${b.time}</div>
+                      <div class="sm:col-span-2"><strong>📍 Alamat:</strong> ${b.address}</div>
+                      <div class="sm:col-span-2"><strong>📝 Catatan:</strong> ${b.notes && b.notes.trim() ? b.notes : '-'}</div>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-2">${getBookingStatusNote(currentStatus)}</p>
+                    <div class="mt-3 pt-3 border-t border-lavenderMid/70 flex flex-wrap items-center justify-end gap-2">
+                      ${canProcess ? `
+                        <button onclick="handleManagerStatusUpdate('${b.id}', 'Dikonfirmasi')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
+                          Konfirmasi Booking
+                        </button>
+                        <button onclick="handleManagerStatusUpdate('${b.id}', 'Ditolak')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition">
+                          Tolak Booking
+                        </button>
+                      ` : `
+                        <span class="text-xs text-slate-500 italic">Status sudah "${currentStatus}" (tidak ada tindakan konfirmasi/tolak).</span>
+                      `}
+                      <button onclick="resendBookingToWhatsApp('${b.id}')" class="px-3.5 py-2 rounded-xl bg-deepPurple hover:bg-royalPurple text-white font-bold text-xs transition">
+                        Buka WhatsApp
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </section>
+      `;
+    }
+
     function renderProfile() {
       const user = getSession();
       const myBookings = getBookings().filter(b => b.userEmail === user.email).reverse();
@@ -819,14 +1045,26 @@
 
       return `
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 fade-in">
-          <h1 class="text-3xl font-extrabold text-deepPurple mb-6">Profil & Riwayat Booking</h1>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <div>
+              <h1 class="text-3xl font-extrabold text-deepPurple">Profil & Riwayat Booking</h1>
+              <p class="text-xs text-slate-500 mt-1">Akun aktif: <strong>${user.email}</strong></p>
+            </div>
+            <button onclick="toggleManagerMode()" class="px-4 py-2 rounded-xl text-xs font-bold border transition ${
+              state.managerMode
+                ? 'bg-royalPurple text-white border-royalPurple'
+                : 'bg-white text-deepPurple border-lavenderMid hover:bg-softLavender'
+            }">
+              ${state.managerMode ? 'Mode Pengelola Aktif (Demo)' : 'Mode Pengelola (Demo)'}
+            </button>
+          </div>
 
           ${latestBooking ? `
             <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 sm:p-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1">Booking Tersimpan (${latestBooking.id})</div>
                 <p class="text-sm text-slate-700">
-                  Pemesanan <strong>${latestBooking.serviceName}</strong> sudah tersimpan di riwayat akunmu. Jika WhatsApp belum terbuka atau pop-up sempat diblokir, klik tombol di samping untuk membuka WhatsApp kembali lalu tekan Kirim.
+                  Pemesanan <strong>${latestBooking.serviceName}</strong> sudah tersimpan di riwayat akunmu dengan status <strong>${latestBooking.status || 'Menunggu Konfirmasi'}</strong>. Jika WhatsApp belum terbuka atau pop-up sempat diblokir, klik tombol di samping untuk membuka WhatsApp kembali lalu tekan Kirim.
                 </p>
               </div>
               <button onclick="resendBookingToWhatsApp('${latestBooking.id}')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs whitespace-nowrap transition">
@@ -871,33 +1109,37 @@
                 </div>
               ` : `
                 <div class="space-y-4">
-                  ${myBookings.map(b => `
-                    <div class="border border-lavenderMid rounded-2xl p-4 bg-offWhite">
-                      <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
-                        <div>
-                          <div class="font-bold text-deepPurple text-sm">${b.serviceName}</div>
-                          <div class="text-xs text-slate-500">${b.provider} • WA: ${b.providerWa || SHARED_WA_DISPLAY} • ID: ${b.id}</div>
+                  ${myBookings.map(b => {
+                    const currentStatus = b.status || 'Menunggu Konfirmasi';
+                    return `
+                      <div class="border border-lavenderMid rounded-2xl p-4 bg-offWhite">
+                        <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+                          <div>
+                            <div class="font-bold text-deepPurple text-sm">${b.serviceName}</div>
+                            <div class="text-xs text-slate-500">${b.provider} • WA: ${b.providerWa || SHARED_WA_DISPLAY} • ID: ${b.id}</div>
+                          </div>
+                          ${getBookingStatusBadge(currentStatus)}
                         </div>
-                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">${b.status}</span>
+                        <p class="text-xs text-slate-600 bg-white/80 border border-lavenderMid/60 rounded-xl px-3 py-2 mt-2">
+                          ${getBookingStatusNote(currentStatus)}
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs text-slate-600 mt-3">
+                          <div><strong>👤 Pemesan:</strong> ${b.customerName} (${b.phone})</div>
+                          <div><strong>💰 Harga:</strong> ${formatRupiah(b.price)}</div>
+                          <div class="sm:col-span-2"><strong>📅 Jadwal:</strong> ${b.date} pukul ${b.time}</div>
+                          <div class="sm:col-span-2"><strong>📍 Alamat:</strong> ${b.address}</div>
+                          <div class="sm:col-span-2"><strong>📝 Catatan:</strong> ${b.notes && b.notes.trim() ? b.notes : '-'}</div>
+                        </div>
+                        ${renderCustomerActions(b)}
                       </div>
-                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs text-slate-600 mt-3">
-                        <div><strong>👤 Pemesan:</strong> ${b.customerName} (${b.phone})</div>
-                        <div><strong>💰 Harga:</strong> ${formatRupiah(b.price)}</div>
-                        <div class="sm:col-span-2"><strong>📅 Jadwal:</strong> ${b.date} pukul ${b.time}</div>
-                        <div class="sm:col-span-2"><strong>📍 Alamat:</strong> ${b.address}</div>
-                        <div class="sm:col-span-2"><strong>📝 Catatan:</strong> ${b.notes && b.notes.trim() ? b.notes : '-'}</div>
-                      </div>
-                      <div class="mt-4 pt-3 border-t border-lavenderMid/70 flex justify-end">
-                        <button onclick="resendBookingToWhatsApp('${b.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
-                          Kirim Ulang ke WhatsApp
-                        </button>
-                      </div>
-                    </div>
-                  `).join('')}
+                    `;
+                  }).join('')}
                 </div>
               `}
             </div>
           </div>
+
+          ${renderManagerStatusSection()}
         </div>
       `;
     }
