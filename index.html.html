@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Girls Problem Warehouse (GPW) — One Platform, Every Solution</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            deepPurple: '#2E1065',
+            royalPurple: '#4C1D95',
+            softLavender: '#EDE9FE',
+            lavenderMid: '#DDD6FE',
+            coralPink: '#F472B6',
+            coralAccent: '#FB7185',
+            offWhite: '#FAF8FC',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .fade-in { animation: fadeIn 0.25s ease-in-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="bg-offWhite text-slate-800 font-sans antialiased flex flex-col min-h-screen">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-5 right-5 z-50 hidden max-w-sm rounded-xl shadow-lg px-4 py-3 text-sm font-medium text-white transition-all"></div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-lavenderMid">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Logo -->
+        <button onclick="navigate('home')" class="flex items-center gap-2.5 text-left group">
+          <div class="w-10 h-10 rounded-xl bg-deepPurple text-white flex items-center justify-center font-extrabold text-lg shadow-sm group-hover:bg-royalPurple transition">
+            G
+          </div>
+          <div>
+            <div class="font-extrabold text-deepPurple leading-tight text-base tracking-tight">GPW</div>
+            <div class="text-[11px] text-slate-500 leading-tight hidden sm:block">Girls Problem Warehouse</div>
+          </div>
+        </button>
+
+        <!-- Desktop Nav -->
+        <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+          <button onclick="navigate('home')" class="nav-link hover:text-deepPurple transition" data-page="home">Beranda</button>
+          <button onclick="navigate('catalog')" class="nav-link hover:text-deepPurple transition" data-page="catalog">Katalog</button>
+          <button onclick="navigate('about')" class="nav-link hover:text-deepPurple transition" data-page="about">Tentang Kami</button>
+          <button onclick="navigate('contact')" class="nav-link hover:text-deepPurple transition" data-page="contact">Kontak</button>
+        </nav>
+
+        <!-- Auth Actions -->
+        <div id="nav-auth" class="hidden md:flex items-center gap-3"></div>
+
+        <!-- Mobile Menu Button -->
+        <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg text-deepPurple hover:bg-softLavender">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-lavenderMid px-4 py-3 space-y-2 text-sm font-medium">
+      <button onclick="navigate('home'); toggleMobileMenu()" class="block w-full text-left py-2 text-slate-700 hover:text-deepPurple">Beranda</button>
+      <button onclick="navigate('catalog'); toggleMobileMenu()" class="block w-full text-left py-2 text-slate-700 hover:text-deepPurple">Katalog</button>
+      <button onclick="navigate('about'); toggleMobileMenu()" class="block w-full text-left py-2 text-slate-700 hover:text-deepPurple">Tentang Kami</button>
+      <button onclick="navigate('contact'); toggleMobileMenu()" class="block w-full text-left py-2 text-slate-700 hover:text-deepPurple">Kontak</button>
+      <div id="mobile-auth" class="pt-2 border-t border-slate-100 flex flex-col gap-2"></div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="app" class="flex-1"></main>
+
+  <!-- Footer -->
+  <footer class="bg-deepPurple text-white mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div class="md:col-span-2">
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-9 h-9 rounded-lg bg-white text-deepPurple flex items-center justify-center font-extrabold">G</div>
+            <span class="font-bold text-lg">Girls Problem Warehouse</span>
+          </div>
+          <p class="text-lavenderMid text-sm max-w-md leading-relaxed">
+            One Platform, Every Solution. Marketplace multi-layanan untuk mahasiswa dan masyarakat umum di Banda Aceh dalam menemukan, membandingkan, dan memesan kebutuhan sehari-hari.
+          </p>
+          <p class="text-xs text-purple-300 mt-4">
+            *Catatan UAS MPTI: Seluruh data penyedia jasa, harga, dan nomor WhatsApp pada website ini merupakan <strong>data demonstrasi</strong>.
+          </p>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-3 text-sm uppercase tracking-wider text-purple-200">Navigasi</h4>
+          <ul class="space-y-2 text-sm text-lavenderMid">
+            <li><button onclick="navigate('home')" class="hover:text-white transition">Beranda</button></li>
+            <li><button onclick="navigate('catalog')" class="hover:text-white transition">Katalog Layanan</button></li>
+            <li><button onclick="navigate('about')" class="hover:text-white transition">Tentang Kami</button></li>
+            <li><button onclick="navigate('contact')" class="hover:text-white transition">Kontak</button></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-3 text-sm uppercase tracking-wider text-purple-200">Wilayah Layanan</h4>
+          <p class="text-sm text-lavenderMid">Banda Aceh, Aceh, Indonesia</p>
+          <p class="text-xs text-purple-300 mt-2">Pembayaran langsung ke penyedia jasa (Cash / Transfer).</p>
+        </div>
+      </div>
+      <div class="border-t border-purple-800 mt-8 pt-6 text-center text-xs text-purple-300">
+        &copy; 2026 Girls Problem Warehouse (GPW). Dibuat oleh Nadia untuk UAS Manajemen Proyek Teknologi Informasi.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ==================== DATA DEMONSTRASI ====================
+    const CATEGORIES = [
+      { id: 'bengkel', name: 'Bengkel & Kendaraan', icon: '🛵' },
+      { id: 'elektronik', name: 'Servis Elektronik', icon: '💻' },
+      { id: 'laundry', name: 'Laundry', icon: '🧺' },
+      { id: 'cleaning', name: 'Cleaning Service', icon: '🧹' },
+      { id: 'rumah', name: 'Perbaikan Rumah & Kos', icon: '🔧' },
+      { id: 'pindahan', name: 'Jasa Pindahan', icon: '📦' },
+      { id: 'mahasiswa', name: 'Kebutuhan Mahasiswa', icon: '📚' },
+      { id: 'personal', name: 'Personal Care', icon: '✨' },
+      { id: 'lainnya', name: 'Layanan Lainnya', icon: '🧩' },
+    ];
+
+    const SERVICES = [
+      {
+        id: 'srv-1',
+        name: 'Servis Ringan & Ganti Oli Motor Matic',
+        category: 'bengkel',
+        provider: 'Bengkel Darussalam Motor (Demo)',
+        price: 65000,
+        location: 'Darussalam, Banda Aceh',
+        whatsapp: '6281200000001',
+        image: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80',
+        description: 'Layanan servis ringan motor matic meliputi pengecekan rem, tekanan ban, filter udara, dan jasa ganti oli. Cocok untuk mahasiswa yang butuh perawatan rutin cepat.'
+      },
+      {
+        id: 'srv-2',
+        name: 'Install Ulang & Pembersihan Laptop',
+        category: 'elektronik',
+        provider: 'Aceh Tech Care (Demo)',
+        price: 85000,
+        location: 'Lamnyong, Banda Aceh',
+        whatsapp: '6281200000002',
+        image: 'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=800&q=80',
+        description: 'Pembersihan debu kipas laptop, penggantian thermal paste standar, dan instalasi ulang sistem operasi serta aplikasi kuliah dasar.'
+      },
+      {
+        id: 'srv-3',
+        name: 'Laundry Kiloan Express 1 Hari',
+        category: 'laundry',
+        provider: 'Wangi Rapi Laundry (Demo)',
+        price: 12000,
+        location: 'Kopelma Darussalam, Banda Aceh',
+        whatsapp: '6281200000003',
+        image: 'https://images.unsplash.com/photo-1545173168-9f1947eebb7f?auto=format&fit=crop&w=800&q=80',
+        description: 'Cuci kering setrika wangi selesai dalam 24 jam. Harga tertera per kilogram. Tersedia layanan antar-jemput area Darussalam dan Lamnyong.'
+      },
+      {
+        id: 'srv-4',
+        name: 'Bersih-Bersih Kamar Kos (Deep Clean)',
+        category: 'cleaning',
+        provider: 'CleanMate Banda Aceh (Demo)',
+        price: 75000,
+        location: 'Kuta Alam, Banda Aceh',
+        whatsapp: '6281200000004',
+        image: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=800&q=80',
+        description: 'Paket bersih-bersih kamar kos ukuran standar termasuk menyapu, mengepel, membersihkan kaca, dan menyikat kamar mandi.'
+      },
+      {
+        id: 'srv-5',
+        name: 'Perbaikan Kran Bocor & Lampu Kos',
+        category: 'rumah',
+        provider: 'Tukang Siaga Aceh (Demo)',
+        price: 55000,
+        location: 'Ulee Kareng, Banda Aceh',
+        whatsapp: '6281200000005',
+        image: 'https://images.unsplash.com/photo-1585704032915-c3400ca199e7?auto=format&fit=crop&w=800&q=80',
+        description: 'Jasa perbaikan cepat untuk kran air bocor, penggantian saklar/stopkontak, dan pemasangan lampu ruangan.'
+      },
+      {
+        id: 'srv-6',
+        name: 'Jasa Angkut Pindahan Kos (Pick-up)',
+        category: 'pindahan',
+        provider: 'Pindahan Santai Banda Aceh (Demo)',
+        price: 150000,
+        location: 'Baiturrahman, Banda Aceh',
+        whatsapp: '6281200000006',
+        image: 'https://images.unsplash.com/photo-1600518464441-9154a4dea21b?auto=format&fit=crop&w=800&q=80',
+        description: 'Layanan angkut barang pindahan kos atau rumah dalam kota Banda Aceh menggunakan mobil pick-up termasuk 1 orang bantu angkat.'
+      },
+      {
+        id: 'srv-7',
+        name: 'Cetak & Jilid Laporan / Skripsi Cepat',
+        category: 'mahasiswa',
+        provider: 'PrintCenter Kampus (Demo)',
+        price: 25000,
+        location: 'Darussalam, Banda Aceh',
+        whatsapp: '6281200000007',
+        image: 'https://images.unsplash.com/photo-1568667256549-094345857637?auto=format&fit=crop&w=800&q=80',
+        description: 'Layanan cetak dokumen warna/hitam putih, jilid lakban, spiral, hingga hard cover untuk tugas kuliah dan skripsi.'
+      },
+      {
+        id: 'srv-8',
+        name: 'Make Up Wisuda & Acara Formal',
+        category: 'personal',
+        provider: 'GlowUp Studio Aceh (Demo)',
+        price: 180000,
+        location: 'Lueng Bata, Banda Aceh',
+        whatsapp: '6281200000008',
+        image: 'https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?auto=format&fit=crop&w=800&q=80',
+        description: 'Riasan wajah natural hingga glam tahan lama untuk acara wisuda, seminar, atau pesta. Bisa panggilan ke rumah/kos.'
+      },
+      {
+        id: 'srv-9',
+        name: 'Jasa Titip Belanja & Antar Dokumen',
+        category: 'lainnya',
+        provider: 'BantuAja Kurir (Demo)',
+        price: 20000,
+        location: 'Meuraxa, Banda Aceh',
+        whatsapp: '6281200000009',
+        image: 'https://images.unsplash.com/photo-1526367790999-0150786686a2?auto=format&fit=crop&w=800&q=80',
+        description: 'Butuh bantuan beli kebutuhan harian atau antar berkas penting di area Banda Aceh? Pesan kurir tepercaya dengan tarif transparan.'
+      }
+    ];
+
+    // ==================== STATE & STORAGE ====================
+    const STORAGE_KEYS = {
+      users: 'gpw_users',
+      session: 'gpw_session',
+      bookings: 'gpw_bookings'
+    };
+
+    let state = {
+      page: 'home',
+      selectedServiceId: null,
+      catalogSearch: '',
+      catalogCategory: 'all',
+      catalogMaxPrice: 'all',
+      authTab: 'login',
+      pendingRedirect: null
+    };
+
+    function getUsers() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEYS.users) || '[]');
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
+    }
+
+    function getSession() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEYS.session) || 'null');
+    }
+
+    function setSession(user) {
+      if (user) localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(user));
+      else localStorage.removeItem(STORAGE_KEYS.session);
+    }
+
+    function getBookings() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEYS.bookings) || '[]');
+    }
+
+    function saveBookings(bookings) {
+      localStorage.setItem(STORAGE_KEYS.bookings, JSON.stringify(bookings));
+    }
+
+    // ==================== HELPERS ====================
+    function formatRupiah(num) {
+      return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(num);
+    }
+
+    function getCategoryName(id) {
+      const cat = CATEGORIES.find(c => c.id === id);
+      return cat ? cat.name : 'Lainnya';
+    }
+
+    function showToast(msg, type = 'success') {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = `fixed top-5 right-5 z-50 max-w-sm rounded-xl shadow-lg px-4 py-3 text-sm font-medium text-white transition-all fade-in ${
+        type === 'error' ? 'bg-rose-600' : 'bg-deepPurple'
+      }`;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    function buildWhatsAppUrl(service) {
+      const text = `Halo ${service.provider}, saya tertarik memesan layanan "${service.name}" (${formatRupiah(service.price)}) yang saya temukan di website Girls Problem Warehouse (GPW). Apakah tersedia?`;
+      return `https://wa.me/${service.whatsapp}?text=${encodeURIComponent(text)}`;
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    // ==================== NAVIGATION ====================
+    function navigate(page, param = null) {
+      if (page === 'booking' && !getSession()) {
+        state.pendingRedirect = { page: 'booking', serviceId: param };
+        state.selectedServiceId = param;
+        state.authTab = 'login';
+        showToast('Silakan login terlebih dahulu untuk melakukan booking.', 'error');
+        state.page = 'auth';
+      } else if (page === 'profile' && !getSession()) {
+        state.authTab = 'login';
+        showToast('Silakan login untuk melihat profil.', 'error');
+        state.page = 'auth';
+      } else {
+        state.page = page;
+        if (page === 'detail' || page === 'booking') {
+          state.selectedServiceId = param;
+        }
+        if (page === 'catalog' && param) {
+          state.catalogCategory = param;
+        }
+      }
+      render();
+      window.scrollTo(0, 0);
+    }
+
+    // ==================== RENDER NAVBAR AUTH ====================
+    function renderNavAuth() {
+      const user = getSession();
+      const desktop = document.getElementById('nav-auth');
+      const mobile = document.getElementById('mobile-auth');
+
+      if (user) {
+        desktop.innerHTML = `
+          <button onclick="navigate('profile')" class="px-3 py-2 rounded-lg text-sm font-semibold text-deepPurple bg-softLavender hover:bg-lavenderMid transition">
+            👤 ${user.name.split(' ')[0]}
+          </button>
+          <button onclick="handleLogout()" class="px-3 py-2 rounded-lg text-sm font-semibold text-rose-600 hover:bg-rose-50 transition">
+            Keluar
+          </button>
+        `;
+        mobile.innerHTML = `
+          <button onclick="navigate('profile'); toggleMobileMenu()" class="w-full py-2 rounded-lg text-sm font-semibold text-deepPurple bg-softLavender">Profil (${user.name})</button>
+          <button onclick="handleLogout(); toggleMobileMenu()" class="w-full py-2 rounded-lg text-sm font-semibold text-rose-600 bg-rose-50">Keluar</button>
+        `;
+      } else {
+        desktop.innerHTML = `
+          <button onclick="state.authTab='login'; navigate('auth')" class="px-4 py-2 rounded-lg text-sm font-semibold text-deepPurple hover:bg-softLavender transition">Masuk</button>
+          <button onclick="state.authTab='register'; navigate('auth')" class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-deepPurple hover:bg-royalPurple transition shadow-sm">Daftar</button>
+        `;
+        mobile.innerHTML = `
+          <button onclick="state.authTab='login'; navigate('auth'); toggleMobileMenu()" class="w-full py-2 rounded-lg text-sm font-semibold text-deepPurple bg-softLavender">Masuk</button>
+          <button onclick="state.authTab='register'; navigate('auth'); toggleMobileMenu()" class="w-full py-2 rounded-lg text-sm font-semibold text-white bg-deepPurple">Daftar</button>
+        `;
+      }
+    }
+
+    // ==================== SERVICE CARD ====================
+    function renderServiceCard(service) {
+      return `
+        <div class="bg-white rounded-2xl border border-lavenderMid overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+          <div class="relative h-44 bg-softLavender">
+            <img src="${service.image}" alt="${service.name}" class="w-full h-full object-cover" />
+            <span class="absolute top-3 left-3 bg-white/95 text-deepPurple text-xs font-semibold px-2.5 py-1 rounded-full shadow-sm">
+              ${getCategoryName(service.category)}
+            </span>
+          </div>
+          <div class="p-4 flex-1 flex flex-col">
+            <h3 class="font-bold text-deepPurple text-base leading-snug mb-1 line-clamp-2">${service.name}</h3>
+            <p class="text-xs text-slate-500 mb-2">${service.provider}</p>
+            <div class="flex items-center gap-1 text-xs text-slate-500 mb-3">
+              <span>📍</span><span>${service.location}</span>
+            </div>
+            <div class="mt-auto pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <div class="font-extrabold text-deepPurple text-sm">${formatRupiah(service.price)}</div>
+              <button onclick="navigate('detail', '${service.id}')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-softLavender text-deepPurple hover:bg-deepPurple hover:text-white transition">
+                Lihat Detail
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== PAGES ====================
+    function renderHome() {
+      const recommended = SERVICES.slice(0, 6);
+      return `
+        <div class="fade-in">
+          <!-- Hero -->
+          <section class="bg-gradient-to-br from-deepPurple via-royalPurple to-purple-900 text-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 text-center">
+              <span class="inline-block bg-white/15 border border-white/25 text-purple-100 text-xs font-semibold px-3 py-1 rounded-full mb-5">
+                Platform Multi-Layanan • Banda Aceh
+              </span>
+              <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight max-w-3xl mx-auto">
+                One Platform, <span class="text-coralPink">Every Solution.</span>
+              </h1>
+              <p class="mt-4 text-purple-100 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+                Temukan, bandingkan harga, dan pesan layanan sehari-hari mulai dari bengkel, laundry, servis laptop, hingga kebutuhan mahasiswa dalam satu tempat yang rapi dan aman.
+              </p>
+
+              <!-- Search Bar -->
+              <form onsubmit="handleHeroSearch(event)" class="mt-8 max-w-2xl mx-auto bg-white rounded-2xl p-2 shadow-xl flex flex-col sm:flex-row gap-2">
+                <input id="hero-search-input" type="text" placeholder="Cari layanan (contoh: laundry, motor, laptop, kos)..." class="flex-1 px-4 py-3 text-slate-800 text-sm rounded-xl focus:outline-none" />
+                <button type="submit" class="px-6 py-3 rounded-xl bg-coralAccent hover:bg-rose-500 text-white font-bold text-sm transition">
+                  Cari Layanan
+                </button>
+              </form>
+            </div>
+          </section>
+
+          <!-- Categories -->
+          <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+            <div class="flex items-end justify-between mb-6">
+              <div>
+                <h2 class="text-2xl font-extrabold text-deepPurple">Kategori Layanan</h2>
+                <p class="text-sm text-slate-500 mt-1">Pilih kategori sesuai kebutuhan harianmu</p>
+              </div>
+              <button onclick="state.catalogCategory='all'; navigate('catalog')" class="text-sm font-semibold text-royalPurple hover:underline">Lihat Semua →</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              ${CATEGORIES.map(cat => `
+                <button onclick="state.catalogCategory='${cat.id}'; navigate('catalog')" class="bg-white border border-lavenderMid hover:border-deepPurple hover:bg-softLavender/50 rounded-2xl p-4 text-left transition flex items-center gap-3 shadow-sm">
+                  <span class="text-2xl">${cat.icon}</span>
+                  <span class="text-xs sm:text-sm font-semibold text-deepPurple leading-tight">${cat.name}</span>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Recommendations -->
+          <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+            <div class="flex items-end justify-between mb-6">
+              <div>
+                <h2 class="text-2xl font-extrabold text-deepPurple">Rekomendasi Layanan</h2>
+                <p class="text-sm text-slate-500 mt-1">Layanan populer di sekitar Banda Aceh (Data Demo)</p>
+              </div>
+              <button onclick="state.catalogCategory='all'; navigate('catalog')" class="text-sm font-semibold text-royalPurple hover:underline">Buka Katalog →</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              ${recommended.map(renderServiceCard).join('')}
+            </div>
+          </section>
+
+          <!-- Features -->
+          <section class="bg-softLavender/60 border-y border-lavenderMid py-14">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <h2 class="text-2xl font-extrabold text-deepPurple text-center mb-10">Mengapa Memilih GPW?</h2>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white rounded-2xl p-6 border border-lavenderMid shadow-sm">
+                  <div class="w-11 h-11 rounded-xl bg-softLavender text-deepPurple flex items-center justify-center text-xl mb-4">🔍</div>
+                  <h3 class="font-bold text-deepPurple mb-2">Terpusat & Mudah Dicari</h3>
+                  <p class="text-sm text-slate-600 leading-relaxed">Tidak perlu bingung mencari info di banyak grup. Semua kategori layanan tersusun rapi dengan fitur filter harga.</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-lavenderMid shadow-sm">
+                  <div class="w-11 h-11 rounded-xl bg-softLavender text-deepPurple flex items-center justify-center text-xl mb-4">💬</div>
+                  <h3 class="font-bold text-deepPurple mb-2">Booking & WhatsApp Praktis</h3>
+                  <p class="text-sm text-slate-600 leading-relaxed">Pesan langsung lewat formulir website atau hubungi penyedia jasa lewat WhatsApp dengan pesan otomatis.</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-lavenderMid shadow-sm">
+                  <div class="w-11 h-11 rounded-xl bg-softLavender text-deepPurple flex items-center justify-center text-xl mb-4">🧾</div>
+                  <h3 class="font-bold text-deepPurple mb-2">Riwayat Pemesanan Rapi</h3>
+                  <p class="text-sm text-slate-600 leading-relaxed">Pantau seluruh pemesananmu melalui halaman profil kapan saja tanpa takut lupa jadwal layanan.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- How to Use -->
+          <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+            <h2 class="text-2xl font-extrabold text-deepPurple text-center mb-10">Cara Menggunakan GPW</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              ${[
+                { n: '1', t: 'Cari Layanan', d: 'Jelajahi kategori atau gunakan kolom pencarian sesuai kebutuhanmu.' },
+                { n: '2', t: 'Bandingkan Detail', d: 'Cek harga, lokasi, dan deskripsi penyedia jasa secara transparan.' },
+                { n: '3', t: 'Login & Booking', d: 'Masuk ke akun lalu isi formulir jadwal atau hubungi via WhatsApp.' },
+                { n: '4', t: 'Bayar di Tempat', d: 'Pembayaran langsung ke penyedia jasa secara cash atau transfer.' }
+              ].map(s => `
+                <div class="bg-white rounded-2xl p-5 border border-lavenderMid text-center">
+                  <div class="w-10 h-10 mx-auto rounded-full bg-deepPurple text-white font-bold flex items-center justify-center mb-3">${s.n}</div>
+                  <h3 class="font-bold text-deepPurple text-sm mb-1">${s.t}</h3>
+                  <p class="text-xs text-slate-600">${s.d}</p>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- CTA -->
+          <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
+            <div class="bg-deepPurple rounded-3xl p-8 sm:p-12 text-center text-white shadow-lg">
+              <h2 class="text-2xl sm:text-3xl font-extrabold mb-3">Siap Menemukan Solusi Hari Ini?</h2>
+              <p class="text-purple-200 text-sm sm:text-base max-w-xl mx-auto mb-6">Jelajahi katalog layanan lengkap kami di Banda Aceh sekarang juga.</p>
+              <button onclick="state.catalogCategory='all'; navigate('catalog')" class="px-6 py-3 rounded-xl bg-coralAccent hover:bg-rose-500 text-white font-bold text-sm transition">
+                Jelajahi Katalog Sekarang
+              </button>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderCatalog() {
+      const q = state.catalogSearch.toLowerCase().trim();
+      const filtered = SERVICES.filter(s => {
+        const matchSearch = !q || s.name.toLowerCase().includes(q) || s.provider.toLowerCase().includes(q) || s.location.toLowerCase().includes(q);
+        const matchCat = state.catalogCategory === 'all' || s.category === state.catalogCategory;
+        const matchPrice =
+          state.catalogMaxPrice === 'all' ||
+          (state.catalogMaxPrice === '50000' && s.price <= 50000) ||
+          (state.catalogMaxPrice === '100000' && s.price <= 100000) ||
+          (state.catalogMaxPrice === '200000' && s.price <= 200000);
+        return matchSearch && matchCat && matchPrice;
+      });
+
+      return `
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 fade-in">
+          <div class="mb-8">
+            <h1 class="text-3xl font-extrabold text-deepPurple">Katalog Layanan</h1>
+            <p class="text-sm text-slate-500 mt-1">Temukan dan bandingkan layanan sehari-hari di wilayah Banda Aceh.</p>
+          </div>
+
+          <!-- Filters -->
+          <div class="bg-white rounded-2xl border border-lavenderMid p-4 mb-8 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-3">
+            <input type="text" value="${state.catalogSearch}" oninput="state.catalogSearch=this.value; renderCatalogList()" placeholder="Cari layanan / lokasi..." class="md:col-span-2 px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-deepPurple" />
+            <select onchange="state.catalogCategory=this.value; render()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-deepPurple">
+              <option value="all" ${state.catalogCategory === 'all' ? 'selected' : ''}>Semua Kategori</option>
+              ${CATEGORIES.map(c => `<option value="${c.id}" ${state.catalogCategory === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
+            </select>
+            <select onchange="state.catalogMaxPrice=this.value; render()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-deepPurple">
+              <option value="all" ${state.catalogMaxPrice === 'all' ? 'selected' : ''}>Semua Harga</option>
+              <option value="50000" ${state.catalogMaxPrice === '50000' ? 'selected' : ''}>Maks. Rp50.000</option>
+              <option value="100000" ${state.catalogMaxPrice === '100000' ? 'selected' : ''}>Maks. Rp100.000</option>
+              <option value="200000" ${state.catalogMaxPrice === '200000' ? 'selected' : ''}>Maks. Rp200.000</option>
+            </select>
+          </div>
+
+          <div id="catalog-results">
+            ${renderCatalogGridHtml(filtered)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCatalogGridHtml(items) {
+      if (!items.length) {
+        return `<div class="bg-white rounded-2xl border border-lavenderMid p-12 text-center">
+          <p class="text-slate-600 font-medium">Layanan tidak ditemukan untuk filter yang dipilih.</p>
+          <button onclick="state.catalogSearch=''; state.catalogCategory='all'; state.catalogMaxPrice='all'; render();" class="mt-4 px-4 py-2 rounded-lg bg-softLavender text-deepPurple text-sm font-semibold">Reset Filter</button>
+        </div>`;
+      }
+      return `
+        <p class="text-xs text-slate-500 mb-4">Menampilkan <strong>${items.length}</strong> layanan</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          ${items.map(renderServiceCard).join('')}
+        </div>
+      `;
+    }
+
+    function renderCatalogList() {
+      const q = state.catalogSearch.toLowerCase().trim();
+      const filtered = SERVICES.filter(s => {
+        const matchSearch = !q || s.name.toLowerCase().includes(q) || s.provider.toLowerCase().includes(q) || s.location.toLowerCase().includes(q);
+        const matchCat = state.catalogCategory === 'all' || s.category === state.catalogCategory;
+        const matchPrice =
+          state.catalogMaxPrice === 'all' ||
+          (state.catalogMaxPrice === '50000' && s.price <= 50000) ||
+          (state.catalogMaxPrice === '100000' && s.price <= 100000) ||
+          (state.catalogMaxPrice === '200000' && s.price <= 200000);
+        return matchSearch && matchCat && matchPrice;
+      });
+      const el = document.getElementById('catalog-results');
+      if (el) el.innerHTML = renderCatalogGridHtml(filtered);
+    }
+
+    function renderDetail() {
+      const service = SERVICES.find(s => s.id === state.selectedServiceId);
+      if (!service) return renderNotFound();
+
+      return `
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 fade-in">
+          <button onclick="navigate('catalog')" class="text-sm font-semibold text-royalPurple hover:underline mb-6 inline-block">← Kembali ke Katalog</button>
+          <div class="bg-white rounded-3xl border border-lavenderMid overflow-hidden shadow-sm grid grid-cols-1 md:grid-cols-2">
+            <div class="h-72 md:h-auto bg-softLavender">
+              <img src="${service.image}" alt="${service.name}" class="w-full h-full object-cover" />
+            </div>
+            <div class="p-6 sm:p-8 flex flex-col">
+              <span class="inline-block w-fit bg-softLavender text-deepPurple text-xs font-semibold px-3 py-1 rounded-full mb-3">
+                ${getCategoryName(service.category)}
+              </span>
+              <h1 class="text-2xl font-extrabold text-deepPurple leading-snug mb-2">${service.name}</h1>
+              <p class="text-sm font-medium text-slate-600 mb-4">Oleh: ${service.provider}</p>
+              <div class="text-2xl font-extrabold text-coralAccent mb-4">${formatRupiah(service.price)}</div>
+
+              <p class="text-sm text-slate-600 leading-relaxed mb-5">${service.description}</p>
+
+              <div class="bg-offWhite rounded-xl p-4 space-y-2 text-sm text-slate-700 mb-6 border border-lavenderMid">
+                <div><strong>📍 Lokasi:</strong> ${service.location}</div>
+                <div><strong>📞 WhatsApp:</strong> +${service.whatsapp}</div>
+                <div class="text-xs text-slate-500">Pembayaran langsung ke penyedia jasa (Cash / Transfer).</div>
+              </div>
+
+              <div class="mt-auto flex flex-col sm:flex-row gap-3">
+                <button onclick="navigate('booking', '${service.id}')" class="flex-1 py-3 rounded-xl bg-deepPurple hover:bg-royalPurple text-white font-bold text-sm transition text-center">
+                  Booking Sekarang
+                </button>
+                <a href="${buildWhatsAppUrl(service)}" target="_blank" rel="noopener noreferrer" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition text-center">
+                  Chat WhatsApp
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAuth() {
+      const isLogin = state.authTab === 'login';
+      return `
+        <div class="max-w-md mx-auto px-4 py-12 fade-in">
+          <div class="bg-white rounded-3xl border border-lavenderMid p-6 sm:p-8 shadow-sm">
+            <div class="flex bg-softLavender p-1 rounded-xl mb-6">
+              <button onclick="state.authTab='login'; render()" class="flex-1 py-2 text-sm font-bold rounded-lg transition ${isLogin ? 'bg-white text-deepPurple shadow-sm' : 'text-slate-600'}">Masuk</button>
+              <button onclick="state.authTab='register'; render()" class="flex-1 py-2 text-sm font-bold rounded-lg transition ${!isLogin ? 'bg-white text-deepPurple shadow-sm' : 'text-slate-600'}">Daftar</button>
+            </div>
+
+            ${isLogin ? `
+              <h1 class="text-xl font-extrabold text-deepPurple mb-1">Selamat Datang Kembali</h1>
+              <p class="text-xs text-slate-500 mb-6">Masuk untuk melakukan booking dan melihat riwayat pesanan.</p>
+              <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+                  <input name="email" type="email" required placeholder="nadia@contoh.com" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-deepPurple" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+                  <input name="password" type="password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-deepPurple" />
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-deepPurple hover:bg-royalPurple text-white font-bold text-sm transition">Masuk</button>
+              </form>
+            ` : `
+              <h1 class="text-xl font-extrabold text-deepPurple mb-1">Buat Akun GPW</h1>
+              <p class="text-xs text-slate-500 mb-6">Daftar gratis untuk mulai memesan layanan.</p>
+              <form onsubmit="handleRegister(event)" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>
+                  <input name="name" type="text" required placeholder="Putri Nadia" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-deepPurple" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+                  <input name="email" type="email" required placeholder="nadia@contoh.com" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-deepPurple" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Telepon / WA</label>
+                  <input name="phone" type="tel" required placeholder="0812xxxxxxxx" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-deepPurple" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+                  <input name="password" type="password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-deepPurple" />
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-deepPurple hover:bg-royalPurple text-white font-bold text-sm transition">Daftar Sekarang</button>
+              </form>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBooking() {
+      const user = getSession();
+      const service = SERVICES.find(s => s.id === state.selectedServiceId);
+      if (!service) return renderNotFound();
+
+      return `
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 fade-in">
+          <button onclick="navigate('detail', '${service.id}')" class="text-sm font-semibold text-royalPurple hover:underline mb-6 inline-block">← Kembali ke Detail Layanan</button>
+          <div class="bg-white rounded-3xl border border-lavenderMid p-6 sm:p-8 shadow-sm">
+            <h1 class="text-2xl font-extrabold text-deepPurple mb-1">Formulir Pemesanan</h1>
+            <p class="text-sm text-slate-500 mb-6">Lengkapi jadwal layanan di bawah ini. Data booking akan tersimpan di riwayat akunmu.</p>
+
+            <div class="bg-softLavender/70 rounded-2xl p-4 mb-6 flex items-center justify-between gap-4">
+              <div>
+                <div class="font-bold text-deepPurple text-sm">${service.name}</div>
+                <div class="text-xs text-slate-600">${service.provider} • ${service.location}</div>
+              </div>
+              <div class="font-extrabold text-deepPurple text-sm whitespace-nowrap">${formatRupiah(service.price)}</div>
+            </div>
+
+            <form onsubmit="handleBookingSubmit(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Pemesan</label>
+                <input name="customerName" type="text" required value="${user.name}" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-deepPurple" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Telepon / WA</label>
+                <input name="phone" type="tel" required value="${user.phone || ''}" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-deepPurple" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal</label>
+                <input name="date" type="date" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-deepPurple" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Waktu</label>
+                <input name="time" type="time" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-deepPurple" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Lengkap</label>
+                <input name="address" type="text" required placeholder="Contoh: Jl. Teuku Nyak Arief, Darussalam, Banda Aceh" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-deepPurple" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Tambahan (Opsional)</label>
+                <textarea name="notes" rows="3" placeholder="Tuliskan detail permintaan jika ada..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-deepPurple"></textarea>
+              </div>
+              <div class="sm:col-span-2 pt-2">
+                <button type="submit" class="w-full py-3 rounded-xl bg-deepPurple hover:bg-royalPurple text-white font-bold text-sm transition">
+                  Konfirmasi Pemesanan
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderProfile() {
+      const user = getSession();
+      const myBookings = getBookings().filter(b => b.userEmail === user.email).reverse();
+
+      return `
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 fade-in">
+          <h1 class="text-3xl font-extrabold text-deepPurple mb-6">Profil & Riwayat Booking</h1>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Edit Profile -->
+            <div class="bg-white rounded-3xl border border-lavenderMid p-6 shadow-sm h-fit">
+              <div class="w-14 h-14 rounded-2xl bg-softLavender text-deepPurple font-extrabold text-xl flex items-center justify-center mb-4">
+                ${user.name.charAt(0).toUpperCase()}
+              </div>
+              <h2 class="font-bold text-deepPurple text-lg mb-4">Edit Profil</h2>
+              <form onsubmit="handleUpdateProfile(event)" class="space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>
+                  <input name="name" type="text" required value="${user.name}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-deepPurple" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+                  <input type="email" value="${user.email}" disabled class="w-full px-3.5 py-2 rounded-xl border border-slate-100 bg-slate-50 text-slate-500 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Telepon</label>
+                  <input name="phone" type="tel" required value="${user.phone || ''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-deepPurple" />
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-deepPurple hover:bg-royalPurple text-white font-bold text-sm transition">Simpan Perubahan</button>
+              </form>
+            </div>
+
+            <!-- Booking History -->
+            <div class="md:col-span-2 bg-white rounded-3xl border border-lavenderMid p-6 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="font-bold text-deepPurple text-lg">Riwayat Booking (${myBookings.length})</h2>
+                <button onclick="navigate('catalog')" class="text-xs font-semibold text-royalPurple hover:underline">+ Pesan Layanan Lain</button>
+              </div>
+              ${myBookings.length === 0 ? `
+                <div class="text-center py-10 text-slate-500 text-sm">
+                  Belum ada riwayat pemesanan. Yuk cari layanan pertamamu!
+                </div>
+              ` : `
+                <div class="space-y-4">
+                  ${myBookings.map(b => `
+                    <div class="border border-lavenderMid rounded-2xl p-4 bg-offWhite">
+                      <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+                        <div>
+                          <div class="font-bold text-deepPurple text-sm">${b.serviceName}</div>
+                          <div class="text-xs text-slate-500">${b.provider} • ID: ${b.id}</div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">${b.status}</span>
+                      </div>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs text-slate-600 mt-3">
+                        <div><strong>📅 Jadwal:</strong> ${b.date} pukul ${b.time}</div>
+                        <div><strong>💰 Harga:</strong> ${formatRupiah(b.price)}</div>
+                        <div class="sm:col-span-2"><strong>📍 Alamat:</strong> ${b.address}</div>
+                        ${b.notes ? `<div class="sm:col-span-2"><strong>📝 Catatan:</strong> ${b.notes}</div>` : ''}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAbout() {
+      return `
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 fade-in">
+          <div class="bg-white rounded-3xl border border-lavenderMid p-8 shadow-sm">
+            <h1 class="text-3xl font-extrabold text-deepPurple mb-4">Tentang Girls Problem Warehouse (GPW)</h1>
+            <p class="text-slate-600 leading-relaxed mb-4">
+              <strong>Girls Problem Warehouse (GPW)</strong> hadir dengan tagline <em>"One Platform, Every Solution."</em> sebagai marketplace multi-layanan yang dirancang khusus untuk mempermudah mahasiswa dan masyarakat umum di Banda Aceh dalam menemukan layanan sehari-hari secara cepat, terorganisasi, dan transparan.
+            </p>
+            <p class="text-slate-600 leading-relaxed mb-6">
+              Meskipun ramah bagi perempuan, platform ini nyaman digunakan oleh semua gender. Proyek ini dikembangkan oleh <strong>Putri Nadia</strong> sebagai prototipe fungsional untuk UAS Manajemen Proyek Teknologi Informasi (MPTI).
+            </p>
+            <div class="bg-softLavender rounded-2xl p-5">
+              <h2 class="font-bold text-deepPurple mb-2">Masalah yang Kami Selesaikan</h2>
+              <ul class="list-disc list-inside text-sm text-slate-700 space-y-1">
+                <li>Informasi penyedia jasa yang tersebar di banyak media sosial.</li>
+                <li>Kesulitan membandingkan harga dan lokasi layanan.</li>
+                <li>Tidak adanya tempat terpusat untuk menyimpan riwayat pemesanan.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderContact() {
+      return `
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 fade-in">
+          <div class="bg-white rounded-3xl border border-lavenderMid p-8 shadow-sm">
+            <h1 class="text-3xl font-extrabold text-deepPurple mb-2">Hubungi Kami</h1>
+            <p class="text-sm text-slate-500 mb-6">Ada pertanyaan seputar GPW? Kirim pesan di bawah ini (simulasi demo).</p>
+            <form onsubmit="event.preventDefault(); showToast('Pesan kamu berhasil dikirim!'); this.reset();" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input type="text" required placeholder="Nama Lengkap" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-deepPurple" />
+                <input type="email" required placeholder="Email" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-deepPurple" />
+              </div>
+              <textarea rows="4" required placeholder="Tulis pesanmu di sini..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-deepPurple"></textarea>
+              <button type="submit" class="px-6 py-3 rounded-xl bg-deepPurple hover:bg-royalPurple text-white font-bold text-sm transition">Kirim Pesan</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderNotFound() {
+      return `
+        <div class="max-w-md mx-auto px-4 py-20 text-center fade-in">
+          <div class="text-6xl font-extrabold text-lavenderMid mb-3">404</div>
+          <h1 class="text-2xl font-extrabold text-deepPurple mb-2">Halaman Tidak Ditemukan</h1>
+          <p class="text-sm text-slate-500 mb-6">Maaf, halaman yang kamu cari tidak tersedia.</p>
+          <button onclick="navigate('home')" class="px-5 py-2.5 rounded-xl bg-deepPurple text-white font-bold text-sm">Kembali ke Beranda</button>
+        </div>
+      `;
+    }
+
+    // ==================== EVENT HANDLERS ====================
+    function handleHeroSearch(e) {
+      e.preventDefault();
+      state.catalogSearch = document.getElementById('hero-search-input').value;
+      state.catalogCategory = 'all';
+      navigate('catalog');
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const name = fd.get('name').trim();
+      const email = fd.get('email').trim().toLowerCase();
+      const phone = fd.get('phone').trim();
+      const password = fd.get('password');
+
+      const users = getUsers();
+      if (users.find(u => u.email === email)) {
+        showToast('Email sudah terdaftar. Silakan login.', 'error');
+        return;
+      }
+
+      const newUser = { name, email, phone, password };
+      users.push(newUser);
+      saveUsers(users);
+      setSession({ name, email, phone });
+      showToast('Registrasi berhasil! Selamat datang di GPW.');
+
+      if (state.pendingRedirect) {
+        const dest = state.pendingRedirect;
+        state.pendingRedirect = null;
+        navigate(dest.page, dest.serviceId);
+      } else {
+        navigate('home');
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const email = fd.get('email').trim().toLowerCase();
+      const password = fd.get('password');
+
+      const user = getUsers().find(u => u.email === email && u.password === password);
+      if (!user) {
+        showToast('Email atau password salah.', 'error');
+        return;
+      }
+
+      setSession({ name: user.name, email: user.email, phone: user.phone });
+      showToast(`Selamat datang kembali, ${user.name}!`);
+
+      if (state.pendingRedirect) {
+        const dest = state.pendingRedirect;
+        state.pendingRedirect = null;
+        navigate(dest.page, dest.serviceId);
+      } else {
+        navigate('home');
+      }
+    }
+
+    function handleLogout() {
+      setSession(null);
+      showToast('Kamu telah keluar dari akun.');
+      navigate('home');
+    }
+
+    function handleBookingSubmit(e) {
+      e.preventDefault();
+      const user = getSession();
+      const service = SERVICES.find(s => s.id === state.selectedServiceId);
+      const fd = new FormData(e.target);
+
+      const booking = {
+        id: 'GPW-' + Math.floor(100000 + Math.random() * 900000),
+        userEmail: user.email,
+        serviceId: service.id,
+        serviceName: service.name,
+        provider: service.provider,
+        price: service.price,
+        customerName: fd.get('customerName').trim(),
+        phone: fd.get('phone').trim(),
+        date: fd.get('date'),
+        time: fd.get('time'),
+        address: fd.get('address').trim(),
+        notes: fd.get('notes').trim(),
+        status: 'Menunggu Konfirmasi'
+      };
+
+      const bookings = getBookings();
+      bookings.push(booking);
+      saveBookings(bookings);
+      showToast('Booking berhasil disimpan! Cek riwayat di profilmu.');
+      navigate('profile');
+    }
+
+    function handleUpdateProfile(e) {
+      e.preventDefault();
+      const session = getSession();
+      const fd = new FormData(e.target);
+      const name = fd.get('name').trim();
+      const phone = fd.get('phone').trim();
+
+      const users = getUsers().map(u => u.email === session.email ? { ...u, name, phone } : u);
+      saveUsers(users);
+      setSession({ ...session, name, phone });
+      showToast('Profil berhasil diperbarui.');
+      render();
+    }
+
+    // ==================== MAIN RENDER ====================
+    function render() {
+      renderNavAuth();
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        if (btn.dataset.page === state.page) {
+          btn.classList.add('text-deepPurple', 'font-bold');
+        } else {
+          btn.classList.remove('text-deepPurple', 'font-bold');
+        }
+      });
+
+      const app = document.getElementById('app');
+      switch (state.page) {
+        case 'home': app.innerHTML = renderHome(); break;
+        case 'catalog': app.innerHTML = renderCatalog(); break;
+        case 'detail': app.innerHTML = renderDetail(); break;
+        case 'auth': app.innerHTML = renderAuth(); break;
+        case 'booking': app.innerHTML = renderBooking(); break;
+        case 'profile': app.innerHTML = renderProfile(); break;
+        case 'about': app.innerHTML = renderAbout(); break;
+        case 'contact': app.innerHTML = renderContact(); break;
+        default: app.innerHTML = renderNotFound();
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
